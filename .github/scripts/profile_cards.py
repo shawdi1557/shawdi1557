@@ -1,27 +1,52 @@
-"""Build the profile README's activity and language cards from live GitHub data.
+"""Draw every image on the profile README, in a dark and a light version.
 
-Writes a dark and a light version of each card to ./output. The README picks
-one with <picture> and prefers-color-scheme, so both GitHub themes get a card
-drawn for them.
+    python profile_cards.py            activity and language cards from live GitHub data, into ./output
+    python profile_cards.py --sample   the same cards from sample data, for a local preview
+    python profile_cards.py --assets   hero, work card and contact tiles, into ./assets
 
-Run locally against sample data:  python profile_cards.py --sample
+The README picks each version with <picture> and prefers-color-scheme. Images
+on GitHub cannot load web fonts, so Playfair Display and Montserrat are embedded
+in every SVG from .github/fonts (Latin subsets, SIL Open Font License).
+
+To change the hero, the projects or the links, edit the constants below and
+run --assets from the repository root.
 """
 
+import base64
 import datetime
 import html
 import json
 import os
+import re
 import sys
 import urllib.request
 
+NAME = "Akshay Biju"
+ROLE = "Software developer at MINTS GLOBAL"
+DEGREE = "B.Tech, Computer Science"
+NOW = ["ITHUB Website", "Classio"]
+COMPLETED = ["ERP System", "Shield Desk"]
+# (file name, label, icon in assets/icons)
+CONTACT = [
+    ("email", "Email", "mail"),
+    ("linkedin", "LinkedIn", "linkedin"),
+    ("behance", "Behance", "behance"),
+    ("youtube", "YouTube", "youtube"),
+    ("instagram", "Instagram", "instagram"),
+    ("discord", "Discord", "discord"),
+]
+
+ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+FONTS = os.path.join(ROOT, ".github", "fonts")
 OUT = "output"
 W = 880
 PAD = 32
-SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif"
-MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace"
+SERIF = "'Playfair Display',Georgia,serif"
+SANS = "Montserrat,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"
 
 # One neutral ramp per GitHub theme. The accent is GitHub's own contribution
-# green and marks one thing per card: the busiest month, the lead language.
+# green and marks one thing per card: the busiest month, the lead language,
+# the projects in progress.
 THEMES = {
     "dark": {
         "text": "#e6edf3",
@@ -32,6 +57,8 @@ THEMES = {
         "bar": "#30363d",
         "fill": "#6e7681",
         "accent": "#3fb950",
+        "ring": "rgba(63,185,80,0.24)",
+        "canvas": "#0d1117",
     },
     "light": {
         "text": "#1f2328",
@@ -42,6 +69,8 @@ THEMES = {
         "bar": "#d1d9e0",
         "fill": "#8c959f",
         "accent": "#1a7f37",
+        "ring": "rgba(26,127,55,0.2)",
+        "canvas": "#ffffff",
     },
 }
 
@@ -88,20 +117,40 @@ def load(login, token):
     return user
 
 
-def text(x, y, value, t, *, size=13, color="secondary", family=SANS, weight=400, anchor="start", extra=""):
+def font_face(family, weight, file):
+    with open(os.path.join(FONTS, file), "rb") as f:
+        data = base64.b64encode(f.read()).decode()
+    return f"@font-face{{font-family:'{family}';font-weight:{weight};src:url(data:font/woff2;base64,{data}) format('woff2')}}"
+
+
+FACES = {
+    "serif": lambda: font_face("Playfair Display", 500, "playfair-500.woff2"),
+    "sans": lambda: font_face("Montserrat", 400, "montserrat-400.woff2"),
+    "sans500": lambda: font_face("Montserrat", 500, "montserrat-500.woff2"),
+}
+
+
+def frame(w, h, t, title, faces, border=True):
+    style = "".join(FACES[f]() for f in faces)
+    o = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="t">',
+        f'<title id="t">{html.escape(title)}</title>',
+        f"<defs><style>{style}</style></defs>",
+    ]
+    if border:
+        o.append(f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="none" stroke="{t["hairline"]}"/>')
+    return o
+
+
+def text(x, y, value, t, *, size=13, color="secondary", family=SANS, weight=400, anchor="start", spacing=0):
+    track = f' letter-spacing="{spacing}"' if spacing else ""
     return (
         f'<text x="{x:.1f}" y="{y:.1f}" font-family="{family}" font-size="{size}" font-weight="{weight}" '
-        f'fill="{t[color]}" text-anchor="{anchor}" style="font-variant-numeric:tabular-nums"{extra}>'
-        f"{html.escape(str(value))}</text>"
+        f'fill="{t[color]}" text-anchor="{anchor}"{track}>{html.escape(str(value))}</text>'
     )
 
 
-def frame(h, t, title):
-    return [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {h}" width="{W}" height="{h}" role="img" aria-labelledby="t">',
-        f'<title id="t">{html.escape(title)}</title>',
-        f'<rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="12" fill="none" stroke="{t["hairline"]}"/>',
-    ]
+# ---- Cards from live data --------------------------------------------------
 
 
 def nice_top(v):
@@ -134,18 +183,18 @@ def activity_card(col, t, today):
         figures.append(("Private", col["restrictedContributionsCount"]))
 
     H = 400
-    o = frame(H, t, f"{cal['totalContributions']:,} contributions in the last 12 months, by month")
+    o = frame(W, H, t, f"{cal['totalContributions']:,} contributions in the last 12 months, by month", ["serif", "sans", "sans500"])
 
     # Header: the total on the left, the busiest month on the right.
-    o.append(text(PAD, 44, f"Last 12 months · updated {today.day} {today:%b %Y}", t, color="muted"))
+    o.append(text(PAD, 44, f"Last 12 months · updated {today.day} {today:%b %Y}", t, size=12, color="muted"))
     o.append(
-        f'<text x="{PAD}" y="80" font-family="{SANS}" fill="{t["text"]}" style="font-variant-numeric:tabular-nums">'
-        f'<tspan font-size="32" font-weight="500">{cal["totalContributions"]:,}</tspan>'
-        f'<tspan font-size="16" fill="{t["secondary"]}" dx="8">contributions</tspan></text>'
+        f'<text x="{PAD}" y="84" fill="{t["text"]}">'
+        f'<tspan font-family="{SERIF}" font-size="36" font-weight="500">{cal["totalContributions"]:,}</tspan>'
+        f'<tspan font-family="{SANS}" font-size="14" fill="{t["secondary"]}" dx="10">contributions</tspan></text>'
     )
     if peak >= 0:
-        o.append(text(W - PAD, 44, "Busiest month", t, color="muted", anchor="end"))
-        o.append(text(W - PAD, 76, f"{dates[peak]:%B %Y} · {vals[peak]:,}", t, size=16, color="text", anchor="end"))
+        o.append(text(W - PAD, 44, "Busiest month", t, size=12, color="muted", anchor="end"))
+        o.append(text(W - PAD, 80, f"{dates[peak]:%B %Y} · {vals[peak]:,}", t, size=20, color="text", family=SERIF, weight=500, anchor="end"))
 
     # Chart: muted grid, neutral bars, the busiest month in the accent.
     left, right, top, bottom = PAD + 40, W - PAD, 120, 280
@@ -153,7 +202,7 @@ def activity_card(col, t, today):
     for i in range(5):
         y = bottom - (bottom - top) * i / 4
         o.append(f'<line x1="{left}" y1="{y:.1f}" x2="{right}" y2="{y:.1f}" stroke="{t["grid"]}"/>')
-        o.append(text(left - 12, y + 4, f"{int(step * i):,}", t, size=12,color="muted", family=MONO, anchor="end"))
+        o.append(text(left - 12, y + 4, f"{int(step * i):,}", t, size=11, color="muted", anchor="end"))
 
     slot = (right - left) / max(1, len(vals))
     bw = slot * 0.6
@@ -163,15 +212,15 @@ def activity_card(col, t, today):
         color = t["accent"] if i == peak else t["bar"]
         o.append(f'<rect x="{cx - bw / 2:.1f}" y="{bottom - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3" fill="{color}"/>')
         label = f"{d:%b}" if d.month != 1 or i == 0 else f"{d:%b} {d:%y}"
-        o.append(text(cx, bottom + 20, label, t, size=12,color="text" if i == peak else "muted", family=MONO, anchor="middle"))
+        o.append(text(cx, bottom + 20, label, t, size=11, color="text" if i == peak else "muted", weight=500 if i == peak else 400, anchor="middle"))
 
     # Figures: what the contributions were, as plain numbers.
     o.append(f'<line x1="{PAD}" y1="316" x2="{W - PAD}" y2="316" stroke="{t["hairline"]}"/>')
     col_w = (W - 2 * PAD) / len(figures)
     for i, (label, v) in enumerate(figures):
         x = PAD + col_w * i
-        o.append(text(x, 348, label, t, color="muted"))
-        o.append(text(x, 376, f"{v:,}", t, size=20, color="text", family=MONO))
+        o.append(text(x, 346, label, t, size=12, color="muted"))
+        o.append(text(x, 376, f"{v:,}", t, size=24, color="text", family=SERIF, weight=500))
 
     o.append("</svg>")
     return "\n".join(o)
@@ -190,8 +239,8 @@ def languages_card(repos, t):
         rows.append(("Other", rest))
 
     H = 72 + max(1, len(rows)) * 32 + 16
-    o = frame(H, t, "Languages in my public repositories, by share of code")
-    o.append(text(PAD, 44, "Languages in public repositories, by share of code", t, color="muted"))
+    o = frame(W, H, t, "Languages in my public repositories, by share of code", ["sans", "sans500"])
+    o.append(text(PAD, 44, "Languages in public repositories, by share of code", t, size=12, color="muted"))
     if not total:
         o.append(text(PAD, 88, "No public code yet", t, size=14))
     track_x, track_w = PAD + 168, W - 2 * PAD - 168 - 72
@@ -200,12 +249,72 @@ def languages_card(repos, t):
         share = v / total
         pct = "<1%" if share < 0.005 else f"{share * 100:.0f}%"
         fill = t["accent"] if i == 0 else t["fill"]
-        o.append(text(PAD, y, name, t, size=14, color="text"))
+        o.append(text(PAD, y, name, t, size=14, color="text", weight=500))
         o.append(f'<rect x="{track_x}" y="{y - 7}" width="{track_w}" height="6" rx="3" fill="{t["grid"]}"/>')
         o.append(f'<rect x="{track_x}" y="{y - 7}" width="{max(3.0, track_w * share):.1f}" height="6" rx="3" fill="{fill}"/>')
-        o.append(text(W - PAD, y, pct, t, family=MONO, anchor="end"))
+        o.append(text(W - PAD, y, pct, t, anchor="end"))
     o.append("</svg>")
     return "\n".join(o)
+
+
+# ---- Static assets -----------------------------------------------------------
+
+
+def hero(t):
+    H = 200
+    o = frame(W, H, t, f"{NAME}, {ROLE.lower()}. Now: {' and '.join(NOW)}", ["serif", "sans", "sans500"])
+    o.append(text(PAD, 80, NAME, t, size=48, color="text", family=SERIF, weight=500))
+    o.append(text(PAD, 112, ROLE, t, size=16))
+    o.append(text(W - PAD, 112, DEGREE, t, size=12, color="muted", anchor="end"))
+    o.append(f'<line x1="{PAD}" y1="136" x2="{W - PAD}" y2="136" stroke="{t["hairline"]}"/>')
+    o.append(f'<circle cx="{PAD + 4}" cy="164" r="4" fill="{t["accent"]}"/>')
+    o.append(
+        f'<text x="{PAD + 20}" y="168" font-family="{SANS}" font-size="13" fill="{t["muted"]}">'
+        f'<tspan font-weight="500">Now</tspan><tspan dx="12" fill="{t["secondary"]}">{html.escape(", ".join(NOW))}</tspan></text>'
+    )
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def work(t):
+    H = 200
+    o = frame(W, H, t, f"Now: {' and '.join(NOW)}. Completed: {' and '.join(COMPLETED)}", ["serif", "sans", "sans500"])
+    o.append(f'<line x1="{W / 2}" y1="32" x2="{W / 2}" y2="{H - 32}" stroke="{t["hairline"]}"/>')
+    for c, (label, meta, items, live) in enumerate([("Now", "in progress", NOW, True), ("Completed", "shipped", COMPLETED, False)]):
+        x0 = PAD + c * W / 2
+        nx = x0 + 6
+        ys = [100 + i * 52 for i in range(len(items))]
+        o.append(text(x0, 48, label, t, size=12, color="muted", weight=500))
+        # A git-graph spine joins the projects in each column.
+        if len(ys) > 1:
+            stroke = f'stroke="{t["accent"]}" stroke-opacity="0.5"' if live else f'stroke="{t["fill"]}" stroke-opacity="0.6"'
+            o.append(f'<line x1="{nx}" y1="{ys[0] - 8}" x2="{nx}" y2="{ys[-1] - 8}" {stroke} stroke-width="2"/>')
+        for y, item in zip(ys, items):
+            if live:
+                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="9" fill="{t["ring"]}"/>')
+                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="5" fill="{t["accent"]}"/>')
+            else:
+                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="5" fill="{t["canvas"]}" stroke="{t["fill"]}" stroke-width="2"/>')
+            o.append(text(x0 + 32, y, item, t, size=24, color="text" if live else "secondary", family=SERIF, weight=500))
+            o.append(text(x0 + W / 2 - 2 * PAD, y, meta, t, size=12, color="muted", anchor="end"))
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def contact_tile(label, icon, t):
+    """One link: icon and label drawn together, so they align on every screen."""
+    w, h = 132, 40
+    with open(os.path.join(ROOT, "assets", "icons", icon + ".svg"), encoding="utf-8") as f:
+        paths = "".join(f'<path d="{d}"/>' for d in re.findall(r'<path d="([^"]+)"', f.read()))
+    o = frame(w, h, t, label, ["sans500"], border=False)
+    o.append(f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="8" fill="none" stroke="{t["hairline"]}"/>')
+    o.append(f'<g transform="translate(14 12)" fill="{t["muted"]}">{paths}</g>')
+    o.append(text(40, 25, label, t, size=13, color="text", weight=500))
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+# ---- Sample data and entry point --------------------------------------------
 
 
 def sample():
@@ -233,15 +342,27 @@ def sample():
     }
 
 
+def write(path, svg):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(svg + "\n")
+
+
 def main():
+    if "--assets" in sys.argv:
+        for name, t in THEMES.items():
+            write(os.path.join(ROOT, "assets", f"hero-{name}.svg"), hero(t))
+            write(os.path.join(ROOT, "assets", f"work-{name}.svg"), work(t))
+            for file, label, icon in CONTACT:
+                write(os.path.join(ROOT, "assets", "contact", f"{file}-{name}.svg"), contact_tile(label, icon, t))
+        print("assets written")
+        return
+
     user = sample() if "--sample" in sys.argv else load(os.environ["LOGIN"], os.environ["GH_TOKEN"])
     today = datetime.date.today()
-    os.makedirs(OUT, exist_ok=True)
     for name, t in THEMES.items():
-        with open(os.path.join(OUT, f"activity-{name}.svg"), "w", encoding="utf-8") as f:
-            f.write(activity_card(user["contributionsCollection"], t, today))
-        with open(os.path.join(OUT, f"languages-{name}.svg"), "w", encoding="utf-8") as f:
-            f.write(languages_card(user["repositories"]["nodes"], t))
+        write(os.path.join(OUT, f"activity-{name}.svg"), activity_card(user["contributionsCollection"], t, today))
+        write(os.path.join(OUT, f"languages-{name}.svg"), languages_card(user["repositories"]["nodes"], t))
     print("cards written:", user["contributionsCollection"]["contributionCalendar"]["totalContributions"], "contributions")
 
 

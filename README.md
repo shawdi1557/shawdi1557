@@ -4,8 +4,6 @@
   <img src="./assets/hero-light.svg" width="100%" alt="Akshay Biju, software developer at MINTS GLOBAL. Now: ERP systems, SOC automation and AI features" />
 </picture>
 
-I build business software and security tooling at MINTS GLOBAL, after a B.Tech in Computer Science. I also design: interfaces in Figma, visuals in Photoshop and After Effects.
-
 ## Work
 
 <picture>
@@ -42,12 +40,10 @@ I build business software and security tooling at MINTS GLOBAL, after a B.Tech i
 
 ## Contact
 
-<!-- Icons: Bootstrap Icons (MIT), in assets/icons -->
-<p>
-  <a href="mailto:akshaybiju638@gmail.com"><img src="./assets/icons/mail.svg" width="16" height="16" alt="" />&nbsp;akshaybiju638@gmail.com</a>&emsp;
-  <a href="https://www.linkedin.com/in/akshay-biju1557/"><img src="./assets/icons/linkedin.svg" width="16" height="16" alt="" />&nbsp;LinkedIn</a>&emsp;
-  <a href="https://www.behance.net/akshaybiju9"><img src="./assets/icons/behance.svg" width="16" height="16" alt="" />&nbsp;Behance</a>&emsp;
-  <a href="https://www.youtube.com/@akshay6003"><img src="./assets/icons/youtube.svg" width="16" height="16" alt="" />&nbsp;YouTube</a>&emsp;
-  <a href="https://www.instagram.com/akkshhhaay"><img src="./assets/icons/instagram.svg" width="16" height="16" alt="" />&nbsp;Instagram</a>&emsp;
-  <a href="https://discord.com/invite/1378651381606645780"><img src="./assets/icons/discord.svg" width="16" height="16" alt="" />&nbsp;Discord</a>
-</p>
+<!-- Tiles drawn by .github/scripts/profile_cards.py --assets (icons: Bootstrap Icons, MIT) -->
+<a href="mailto:akshaybiju638@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact/email-dark.svg" /><img src="./assets/contact/email-light.svg" height="40" alt="Email akshaybiju638@gmail.com" /></picture></a>
+<a href="https://www.linkedin.com/in/akshay-biju1557/"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact/linkedin-dark.svg" /><img src="./assets/contact/linkedin-light.svg" height="40" alt="LinkedIn" /></picture></a>
+<a href="https://www.behance.net/akshaybiju9"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact/behance-dark.svg" /><img src="./assets/contact/behance-light.svg" height="40" alt="Behance" /></picture></a>
+<a href="https://www.youtube.com/@akshay6003"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact/youtube-dark.svg" /><img src="./assets/contact/youtube-light.svg" height="40" alt="YouTube" /></picture></a>
+<a href="https://www.instagram.com/akkshhhaay"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact/instagram-dark.svg" /><img src="./assets/contact/instagram-light.svg" height="40" alt="Instagram" /></picture></a>
+<a href="https://discord.com/invite/1378651381606645780"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/contact/discord-dark.svg" /><img src="./assets/contact/discord-light.svg" height="40" alt="Discord" /></picture></a>
