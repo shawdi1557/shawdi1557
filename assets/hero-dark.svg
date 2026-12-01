@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 200" width="880" height="200" role="img" aria-labelledby="t">
+  <title id="t">Akshay Biju, software developer at MINTS GLOBAL. Now: ERP systems, SOC automation and AI features</title>
+  <rect x="0.5" y="0.5" width="879" height="199" rx="12" fill="none" stroke="rgba(230,237,243,0.1)"/>
+  <text x="32" y="72" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="40" font-weight="500" letter-spacing="-0.4" fill="#e6edf3">Akshay Biju</text>
+  <text x="32" y="108" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="18" fill="#b1bac4">Software developer at MINTS GLOBAL</text>
+  <text x="848" y="108" text-anchor="end" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#8b949e">B.Tech, Computer Science</text>
+  <line x1="32" y1="136" x2="848" y2="136" stroke="rgba(230,237,243,0.1)"/>
+  <circle cx="36" cy="164" r="4" fill="#3fb950"/>
+  <text x="52" y="168" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#8b949e">now<tspan dx="12" fill="#b1bac4">ERP systems, SOC automation and AI features</tspan></text>
+</svg>
