@@ -6,12 +6,13 @@
 
 I build business software and security tooling at MINTS GLOBAL, after a B.Tech in Computer Science. I also design: interfaces in Figma, visuals in Photoshop and After Effects.
 
-## Now
+## Work
 
-- ERP systems for business workflows
-- SOC automation: taking repetitive work out of security operations
-- AI features inside practical, everyday products
-- Learning software architecture, and trying new frameworks and tools
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/work-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/work-light.svg" />
+  <img src="./assets/work-light.svg" width="100%" alt="Now: ITHUB Website and Classio. Completed: ERP System and Shield Desk" />
+</picture>
 
 ## Activity
 
@@ -41,4 +42,12 @@ I build business software and security tooling at MINTS GLOBAL, after a B.Tech i
 
 ## Contact
 
-[akshaybiju638@gmail.com](mailto:akshaybiju638@gmail.com) · [LinkedIn](https://www.linkedin.com/in/akshay-biju1557/) · [Behance](https://www.behance.net/akshaybiju9) · [YouTube](https://www.youtube.com/@akshay6003) · [Instagram](https://www.instagram.com/akkshhhaay) · [Discord](https://discord.com/invite/1378651381606645780)
+<!-- Icons: Bootstrap Icons (MIT), in assets/icons -->
+<p>
+  <a href="mailto:akshaybiju638@gmail.com"><img src="./assets/icons/mail.svg" width="16" height="16" alt="" />&nbsp;akshaybiju638@gmail.com</a>&emsp;
+  <a href="https://www.linkedin.com/in/akshay-biju1557/"><img src="./assets/icons/linkedin.svg" width="16" height="16" alt="" />&nbsp;LinkedIn</a>&emsp;
+  <a href="https://www.behance.net/akshaybiju9"><img src="./assets/icons/behance.svg" width="16" height="16" alt="" />&nbsp;Behance</a>&emsp;
+  <a href="https://www.youtube.com/@akshay6003"><img src="./assets/icons/youtube.svg" width="16" height="16" alt="" />&nbsp;YouTube</a>&emsp;
+  <a href="https://www.instagram.com/akkshhhaay"><img src="./assets/icons/instagram.svg" width="16" height="16" alt="" />&nbsp;Instagram</a>&emsp;
+  <a href="https://discord.com/invite/1378651381606645780"><img src="./assets/icons/discord.svg" width="16" height="16" alt="" />&nbsp;Discord</a>
+</p>

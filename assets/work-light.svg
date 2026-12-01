@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 200" width="880" height="200" role="img" aria-labelledby="t">
+<title id="t">Now: ITHUB Website and Classio. Completed: ERP System and Shield Desk</title>
+<rect x="0.5" y="0.5" width="879" height="199" rx="12" fill="none" stroke="rgba(31,35,40,0.1)"/>
+<line x1="440.0" y1="32" x2="440.0" y2="168" stroke="rgba(31,35,40,0.1)"/>
+<text x="32.0" y="48" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">Now</text>
+<line x1="38.0" y1="100" x2="38.0" y2="152" stroke="#1a7f37" stroke-opacity="0.5" stroke-width="2"/>
+<circle cx="38.0" cy="93" r="9" fill="rgba(26,127,55,0.2)"/>
+<circle cx="38.0" cy="93" r="5" fill="#1a7f37"/>
+<text x="64.0" y="100" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="20" font-weight="500" letter-spacing="-0.2" fill="#1f2328">ITHUB Website</text>
+<text x="408.0" y="100" text-anchor="end" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#59636e">in progress</text>
+<circle cx="38.0" cy="145" r="9" fill="rgba(26,127,55,0.2)"/>
+<circle cx="38.0" cy="145" r="5" fill="#1a7f37"/>
+<text x="64.0" y="152" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="20" font-weight="500" letter-spacing="-0.2" fill="#1f2328">Classio</text>
+<text x="408.0" y="152" text-anchor="end" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#59636e">in progress</text>
+<text x="472.0" y="48" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="13" fill="#59636e">Completed</text>
+<line x1="478.0" y1="100" x2="478.0" y2="152" stroke="#8c959f" stroke-opacity="0.6" stroke-width="2"/>
+<circle cx="478.0" cy="93" r="5" fill="#ffffff" stroke="#8c959f" stroke-width="2"/>
+<text x="504.0" y="100" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="20" font-weight="500" letter-spacing="-0.2" fill="#424a53">ERP System</text>
+<text x="848.0" y="100" text-anchor="end" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#59636e">shipped</text>
+<circle cx="478.0" cy="145" r="5" fill="#ffffff" stroke="#8c959f" stroke-width="2"/>
+<text x="504.0" y="152" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="20" font-weight="500" letter-spacing="-0.2" fill="#424a53">Shield Desk</text>
+<text x="848.0" y="152" text-anchor="end" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#59636e">shipped</text>
+</svg>
