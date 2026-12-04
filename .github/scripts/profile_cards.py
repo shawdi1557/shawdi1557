@@ -130,8 +130,36 @@ FACES = {
 }
 
 
+MOTION = (
+    "@keyframes rise{from{opacity:0;transform:translateY(10px)}}"
+    "@keyframes fade{from{opacity:0}}"
+    "@keyframes grow{from{transform:scale(1,0)}}"
+    "@keyframes growx{from{transform:scale(0,1)}}"
+    "@keyframes type{from{clip-path:inset(0 100% 0 0)}}"
+    "@keyframes draw{from{stroke-dashoffset:1}}"
+    "@keyframes pulse{0%{opacity:.7;transform:scale(1)}80%,100%{opacity:0;transform:scale(3.2)}}"
+    ".rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) backwards}"
+    ".fade{animation:fade 1s ease-out backwards}"
+    ".grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .9s cubic-bezier(.2,.7,.2,1) backwards}"
+    ".growx{transform-box:fill-box;transform-origin:0 50%;animation:growx 1.1s cubic-bezier(.2,.7,.2,1) backwards}"
+    ".draw{stroke-dasharray:1;animation:draw 1.2s cubic-bezier(.4,0,.2,1) backwards}"
+    ".pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}"
+    "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+)
+
+
+def anim(cls, delay=0.0):
+    """Class and start time for one of the MOTION animations."""
+    return f' class="{cls}" style="animation-delay:{delay:.2f}s"'
+
+
+def pulse(cx, cy, r, t, delay=0.0):
+    """A ring that ripples out from a live dot; invisible without motion."""
+    return f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="{t["accent"]}" opacity="0"{anim("pulse", delay)}/>'
+
+
 def frame(w, h, t, title, faces, border=True):
-    style = "".join(FACES[f]() for f in faces)
+    style = "".join(FACES[f]() for f in faces) + MOTION
     o = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" aria-labelledby="t">',
         f'<title id="t">{html.escape(title)}</title>',
@@ -142,11 +170,11 @@ def frame(w, h, t, title, faces, border=True):
     return o
 
 
-def text(x, y, value, t, *, size=13, color="secondary", family=SANS, weight=400, anchor="start", spacing=0):
+def text(x, y, value, t, *, size=13, color="secondary", family=SANS, weight=400, anchor="start", spacing=0, attrs=""):
     track = f' letter-spacing="{spacing}"' if spacing else ""
     return (
         f'<text x="{x:.1f}" y="{y:.1f}" font-family="{family}" font-size="{size}" font-weight="{weight}" '
-        f'fill="{t[color]}" text-anchor="{anchor}"{track}>{html.escape(str(value))}</text>'
+        f'fill="{t[color]}" text-anchor="{anchor}"{track}{attrs}>{html.escape(str(value))}</text>'
     )
 
 
@@ -186,15 +214,15 @@ def activity_card(col, t, today):
     o = frame(W, H, t, f"{cal['totalContributions']:,} contributions in the last 12 months, by month", ["serif", "sans", "sans500"])
 
     # Header: the total on the left, the busiest month on the right.
-    o.append(text(PAD, 44, f"Last 12 months · updated {today.day} {today:%b %Y}", t, size=12, color="muted"))
+    o.append(text(PAD, 44, f"Last 12 months · updated {today.day} {today:%b %Y}", t, size=12, color="muted", attrs=anim("fade")))
     o.append(
-        f'<text x="{PAD}" y="84" fill="{t["text"]}">'
+        f'<text x="{PAD}" y="84" fill="{t["text"]}"{anim("rise", 0.1)}>'
         f'<tspan font-family="{SERIF}" font-size="36" font-weight="500">{cal["totalContributions"]:,}</tspan>'
         f'<tspan font-family="{SANS}" font-size="14" fill="{t["secondary"]}" dx="10">contributions</tspan></text>'
     )
     if peak >= 0:
-        o.append(text(W - PAD, 44, "Busiest month", t, size=12, color="muted", anchor="end"))
-        o.append(text(W - PAD, 80, f"{dates[peak]:%B %Y} · {vals[peak]:,}", t, size=20, color="text", family=SERIF, weight=500, anchor="end"))
+        o.append(text(W - PAD, 44, "Busiest month", t, size=12, color="muted", anchor="end", attrs=anim("fade", 0.2)))
+        o.append(text(W - PAD, 80, f"{dates[peak]:%B %Y} · {vals[peak]:,}", t, size=20, color="text", family=SERIF, weight=500, anchor="end", attrs=anim("rise", 0.2)))
 
     # Chart: muted grid, neutral bars, the busiest month in the accent.
     left, right, top, bottom = PAD + 40, W - PAD, 120, 280
@@ -210,7 +238,7 @@ def activity_card(col, t, today):
         cx = left + slot * i + slot / 2
         h = max(2.0, (bottom - top) * v / top_val) if top_val else 2.0
         color = t["accent"] if i == peak else t["bar"]
-        o.append(f'<rect x="{cx - bw / 2:.1f}" y="{bottom - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3" fill="{color}"/>')
+        o.append(f'<rect x="{cx - bw / 2:.1f}" y="{bottom - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3" fill="{color}"{anim("grow", 0.3 + i * 0.06)}/>')
         label = f"{d:%b}" if d.month != 1 or i == 0 else f"{d:%b} {d:%y}"
         o.append(text(cx, bottom + 20, label, t, size=11, color="text" if i == peak else "muted", weight=500 if i == peak else 400, anchor="middle"))
 
@@ -219,8 +247,8 @@ def activity_card(col, t, today):
     col_w = (W - 2 * PAD) / len(figures)
     for i, (label, v) in enumerate(figures):
         x = PAD + col_w * i
-        o.append(text(x, 346, label, t, size=12, color="muted"))
-        o.append(text(x, 376, f"{v:,}", t, size=24, color="text", family=SERIF, weight=500))
+        o.append(text(x, 346, label, t, size=12, color="muted", attrs=anim("fade", 1.0 + i * 0.1)))
+        o.append(text(x, 376, f"{v:,}", t, size=24, color="text", family=SERIF, weight=500, attrs=anim("rise", 1.0 + i * 0.1)))
 
     o.append("</svg>")
     return "\n".join(o)
@@ -249,10 +277,10 @@ def languages_card(repos, t):
         share = v / total
         pct = "<1%" if share < 0.005 else f"{share * 100:.0f}%"
         fill = t["accent"] if i == 0 else t["fill"]
-        o.append(text(PAD, y, name, t, size=14, color="text", weight=500))
+        o.append(text(PAD, y, name, t, size=14, color="text", weight=500, attrs=anim("rise", i * 0.12)))
         o.append(f'<rect x="{track_x}" y="{y - 7}" width="{track_w}" height="6" rx="3" fill="{t["grid"]}"/>')
-        o.append(f'<rect x="{track_x}" y="{y - 7}" width="{max(3.0, track_w * share):.1f}" height="6" rx="3" fill="{fill}"/>')
-        o.append(text(W - PAD, y, pct, t, anchor="end"))
+        o.append(f'<rect x="{track_x}" y="{y - 7}" width="{max(3.0, track_w * share):.1f}" height="6" rx="3" fill="{fill}"{anim("growx", 0.2 + i * 0.12)}/>')
+        o.append(text(W - PAD, y, pct, t, anchor="end", attrs=anim("fade", 0.6 + i * 0.12)))
     o.append("</svg>")
     return "\n".join(o)
 
@@ -263,13 +291,15 @@ def languages_card(repos, t):
 def hero(t):
     H = 200
     o = frame(W, H, t, f"{NAME}, {ROLE.lower()}. Now: {' and '.join(NOW)}", ["serif", "sans", "sans500"])
-    o.append(text(PAD, 80, NAME, t, size=48, color="text", family=SERIF, weight=500))
-    o.append(text(PAD, 112, ROLE, t, size=16))
-    o.append(text(W - PAD, 112, DEGREE, t, size=12, color="muted", anchor="end"))
-    o.append(f'<line x1="{PAD}" y1="136" x2="{W - PAD}" y2="136" stroke="{t["hairline"]}"/>')
-    o.append(f'<circle cx="{PAD + 4}" cy="164" r="4" fill="{t["accent"]}"/>')
+    o.append(text(PAD, 80, NAME, t, size=48, color="text", family=SERIF, weight=500, attrs=anim("rise")))
+    # One step per character reads as typing; the font is proportional, so it is close, not exact.
+    o.append(text(PAD, 112, ROLE, t, size=16, attrs=f' style="animation:type 1.4s steps({len(ROLE)}) .5s backwards"'))
+    o.append(text(W - PAD, 112, DEGREE, t, size=12, color="muted", anchor="end", attrs=anim("fade", 1.6)))
+    o.append(f'<line x1="{PAD}" y1="136" x2="{W - PAD}" y2="136" stroke="{t["hairline"]}" pathLength="1"{anim("draw", 0.3)}/>')
+    o.append(pulse(PAD + 4, 164, 4, t, 2.2))
+    o.append(f'<circle cx="{PAD + 4}" cy="164" r="4" fill="{t["accent"]}"{anim("fade", 1.8)}/>')
     o.append(
-        f'<text x="{PAD + 20}" y="168" font-family="{SANS}" font-size="13" fill="{t["muted"]}">'
+        f'<text x="{PAD + 20}" y="168" font-family="{SANS}" font-size="13" fill="{t["muted"]}"{anim("rise", 1.9)}>'
         f'<tspan font-weight="500">Now</tspan><tspan dx="12" fill="{t["secondary"]}">{html.escape(", ".join(NOW))}</tspan></text>'
     )
     o.append("</svg>")
@@ -284,32 +314,34 @@ def work(t):
         x0 = PAD + c * W / 2
         nx = x0 + 6
         ys = [100 + i * 52 for i in range(len(items))]
-        o.append(text(x0, 48, label, t, size=12, color="muted", weight=500))
+        o.append(text(x0, 48, label, t, size=12, color="muted", weight=500, attrs=anim("fade", c * 0.2)))
         # A git-graph spine joins the projects in each column.
         if len(ys) > 1:
             stroke = f'stroke="{t["accent"]}" stroke-opacity="0.5"' if live else f'stroke="{t["fill"]}" stroke-opacity="0.6"'
-            o.append(f'<line x1="{nx}" y1="{ys[0] - 8}" x2="{nx}" y2="{ys[-1] - 8}" {stroke} stroke-width="2"/>')
-        for y, item in zip(ys, items):
+            o.append(f'<line x1="{nx}" y1="{ys[0] - 8}" x2="{nx}" y2="{ys[-1] - 8}" {stroke} stroke-width="2" pathLength="1"{anim("draw", 0.2 + c * 0.2)}/>')
+        for i, (y, item) in enumerate(zip(ys, items)):
+            d = 0.3 + c * 0.2 + i * 0.15
             if live:
-                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="9" fill="{t["ring"]}"/>')
-                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="5" fill="{t["accent"]}"/>')
+                o.append(pulse(nx, y - 8, 5, t, 1.5 + i * 0.6))
+                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="9" fill="{t["ring"]}"{anim("fade", d)}/>')
+                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="5" fill="{t["accent"]}"{anim("fade", d)}/>')
             else:
-                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="5" fill="{t["canvas"]}" stroke="{t["fill"]}" stroke-width="2"/>')
-            o.append(text(x0 + 32, y, item, t, size=24, color="text" if live else "secondary", family=SERIF, weight=500))
-            o.append(text(x0 + W / 2 - 2 * PAD, y, meta, t, size=12, color="muted", anchor="end"))
+                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="5" fill="{t["canvas"]}" stroke="{t["fill"]}" stroke-width="2"{anim("fade", d)}/>')
+            o.append(text(x0 + 32, y, item, t, size=24, color="text" if live else "secondary", family=SERIF, weight=500, attrs=anim("rise", d)))
+            o.append(text(x0 + W / 2 - 2 * PAD, y, meta, t, size=12, color="muted", anchor="end", attrs=anim("fade", d + 0.3)))
     o.append("</svg>")
     return "\n".join(o)
 
 
-def contact_tile(label, icon, t):
+def contact_tile(label, icon, t, i=0):
     """One link: icon and label drawn together, so they align on every screen."""
     w, h = 132, 40
     with open(os.path.join(ROOT, "assets", "icons", icon + ".svg"), encoding="utf-8") as f:
         paths = "".join(f'<path d="{d}"/>' for d in re.findall(r'<path d="([^"]+)"', f.read()))
     o = frame(w, h, t, label, ["sans500"], border=False)
     o.append(f'<rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="8" fill="none" stroke="{t["hairline"]}"/>')
-    o.append(f'<g transform="translate(14 12)" fill="{t["muted"]}">{paths}</g>')
-    o.append(text(40, 25, label, t, size=13, color="text", weight=500))
+    o.append(f'<g{anim("rise", i * 0.1)}><g transform="translate(14 12)" fill="{t["muted"]}">{paths}</g>')
+    o.append(text(40, 25, label, t, size=13, color="text", weight=500) + "</g>")
     o.append("</svg>")
     return "\n".join(o)
 
@@ -353,8 +385,8 @@ def main():
         for name, t in THEMES.items():
             write(os.path.join(ROOT, "assets", f"hero-{name}.svg"), hero(t))
             write(os.path.join(ROOT, "assets", f"work-{name}.svg"), work(t))
-            for file, label, icon in CONTACT:
-                write(os.path.join(ROOT, "assets", "contact", f"{file}-{name}.svg"), contact_tile(label, icon, t))
+            for i, (file, label, icon) in enumerate(CONTACT):
+                write(os.path.join(ROOT, "assets", "contact", f"{file}-{name}.svg"), contact_tile(label, icon, t, i))
         print("assets written")
         return
 
