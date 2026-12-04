@@ -1,7 +1,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
-  <img src="./assets/hero-light.svg" width="100%" alt="AKSHAY BIJU, software developer at MINTS GLOBAL. Now: ERP systems, SOC automation and AI features" />
+  <img src="./assets/hero-light.svg" width="100%" alt="Akshay Biju, software developer at MINTS GLOBAL. Now: Classio. Focus: ERP systems, SOC automation and AI features" />
 </picture>
 
 ## Work
@@ -9,7 +9,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/work-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/work-light.svg" />
-  <img src="./assets/work-light.svg" width="100%" alt="Now: ITHUB Website and Classio. Completed: ERP System and Shield Desk" />
+  <img src="./assets/work-light.svg" width="100%" alt="Now: Classio. Completed: ERP System and Shield Desk" />
 </picture>
 
 ## Activity

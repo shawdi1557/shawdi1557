@@ -24,7 +24,8 @@ import urllib.request
 NAME = "Akshay Biju"
 ROLE = "Software developer at MINTS GLOBAL"
 DEGREE = "B.Tech, Computer Science"
-NOW = ["ITHUB Website", "Classio"]
+NOW = ["Classio"]
+FOCUS = ["ERP systems", "SOC automation", "AI features"]
 COMPLETED = ["ERP System", "Shield Desk"]
 # (file name, label, icon in assets/icons)
 CONTACT = [
@@ -144,6 +145,16 @@ MOTION = (
     ".growx{transform-box:fill-box;transform-origin:0 50%;animation:growx 1.1s cubic-bezier(.2,.7,.2,1) backwards}"
     ".draw{stroke-dasharray:1;animation:draw 1.2s cubic-bezier(.4,0,.2,1) backwards}"
     ".pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}"
+    "@keyframes signal{0%{stroke-dashoffset:.06;opacity:0}8%,88%{opacity:1}100%{stroke-dashoffset:-1;opacity:0}}"
+    "@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}"
+    "@keyframes breathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}"
+    "@keyframes shimmer{from{transform:translateX(-120px)}to{transform:translateX(380px)}}"
+    "@keyframes cycle{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(-20px)}66%,94%{transform:translateY(-40px)}100%{transform:translateY(-60px)}}"
+    ".signal{stroke-dasharray:.06 2;animation:signal 3.2s cubic-bezier(.45,0,.55,1) infinite}"
+    ".blink{animation:blink 3.2s ease-in-out infinite backwards}"
+    ".breathe{transform-box:fill-box;transform-origin:center;animation:breathe 6s ease-in-out infinite}"
+    ".shimmer{animation:shimmer 2.6s cubic-bezier(.45,0,.55,1) infinite backwards}"
+    ".cycle{animation:cycle 9s cubic-bezier(.7,0,.3,1) infinite}"
     "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 )
 
@@ -238,6 +249,9 @@ def activity_card(col, t, today):
         cx = left + slot * i + slot / 2
         h = max(2.0, (bottom - top) * v / top_val) if top_val else 2.0
         color = t["accent"] if i == peak else t["bar"]
+        if i == peak:
+            o.append(pulse(f"{cx:.1f}", f"{bottom - h - 12:.1f}", 3, t, 1.6))
+            o.append(f'<circle cx="{cx:.1f}" cy="{bottom - h - 12:.1f}" r="3" fill="{t["accent"]}"{anim("fade", 1.2)}/>')
         o.append(f'<rect x="{cx - bw / 2:.1f}" y="{bottom - h:.1f}" width="{bw:.1f}" height="{h:.1f}" rx="3" fill="{color}"{anim("grow", 0.3 + i * 0.06)}/>')
         label = f"{d:%b}" if d.month != 1 or i == 0 else f"{d:%b} {d:%y}"
         o.append(text(cx, bottom + 20, label, t, size=11, color="text" if i == peak else "muted", weight=500 if i == peak else 400, anchor="middle"))
@@ -288,20 +302,56 @@ def languages_card(repos, t):
 # ---- Static assets -----------------------------------------------------------
 
 
+def network(t):
+    """A small neural network: signals travel input to output, nodes light as they pass."""
+    layers = [3, 4, 4, 2]
+    xs = [596, 676, 756, 836]
+    cy, gap = 92, 30
+    nodes = [[(x, cy + (j - (n - 1) / 2) * gap) for j in range(n)] for x, n in zip(xs, layers)]
+    o = [
+        f'<defs><radialGradient id="glow"><stop offset="0" stop-color="{t["accent"]}" stop-opacity=".22"/>'
+        f'<stop offset="1" stop-color="{t["accent"]}" stop-opacity="0"/></radialGradient></defs>',
+        f'<circle cx="716" cy="{cy}" r="150" fill="url(#glow)" class="breathe"/>',
+    ]
+    for a, b in zip(nodes, nodes[1:]):
+        for (x1, y1) in a:
+            for (x2, y2) in b:
+                o.append(f'<line x1="{x1}" y1="{y1:.0f}" x2="{x2}" y2="{y2:.0f}" stroke="{t["hairline"]}" pathLength="1"{anim("draw", 0.4 + x1 / 2000)}/>')
+    # Each signal is a short dash running along one route through the layers.
+    routes = [(0, 1, 2, 0), (2, 3, 1, 1), (1, 0, 3, 0), (0, 2, 0, 1), (2, 1, 2, 1)]
+    for k, route in enumerate(routes):
+        d = "M" + " L".join(f"{nodes[l][j][0]} {nodes[l][j][1]:.0f}" for l, j in enumerate(route))
+        o.append(f'<path d="{d}" fill="none" stroke="{t["accent"]}" stroke-width="3" stroke-linecap="round" pathLength="1" opacity="0"{anim("signal", 1.2 + k * 0.64)}/>')
+    for l, layer in enumerate(nodes):
+        out = l == len(nodes) - 1
+        for j, (x, y) in enumerate(layer):
+            o.append(f'<circle cx="{x}" cy="{y:.0f}" r="{6 if out else 5}" fill="{t["canvas"]}" stroke="{t["accent"] if out else t["fill"]}" stroke-width="1.5"{anim("fade", 0.4 + l * 0.15)}/>')
+            o.append(f'<circle cx="{x}" cy="{y:.0f}" r="{3 if out else 2.5}" fill="{t["accent"]}"{anim("blink", 1.2 + l * 0.35 + j * 0.5)}/>')
+    return o
+
+
 def hero(t):
-    H = 200
-    o = frame(W, H, t, f"{NAME}, {ROLE.lower()}. Now: {' and '.join(NOW)}", ["serif", "sans", "sans500"])
-    o.append(text(PAD, 80, NAME, t, size=48, color="text", family=SERIF, weight=500, attrs=anim("rise")))
+    H = 240
+    o = frame(W, H, t, f"{NAME}, {ROLE.lower()}. Now: {' and '.join(NOW)}. Focus: {', '.join(FOCUS)}", ["serif", "sans", "sans500"])
+    o += network(t)
+    o.append(text(PAD, 64, "Hello, I'm", t, size=13, color="muted", weight=500, attrs=anim("fade")))
+    o.append(text(PAD, 116, NAME, t, size=52, color="text", family=SERIF, weight=500, attrs=anim("rise", 0.1)))
     # One step per character reads as typing; the font is proportional, so it is close, not exact.
-    o.append(text(PAD, 112, ROLE, t, size=16, attrs=f' style="animation:type 1.4s steps({len(ROLE)}) .5s backwards"'))
-    o.append(text(W - PAD, 112, DEGREE, t, size=12, color="muted", anchor="end", attrs=anim("fade", 1.6)))
-    o.append(f'<line x1="{PAD}" y1="136" x2="{W - PAD}" y2="136" stroke="{t["hairline"]}" pathLength="1"{anim("draw", 0.3)}/>')
-    o.append(pulse(PAD + 4, 164, 4, t, 2.2))
-    o.append(f'<circle cx="{PAD + 4}" cy="164" r="4" fill="{t["accent"]}"{anim("fade", 1.8)}/>')
+    o.append(text(PAD, 150, ROLE, t, size=16, attrs=f' style="animation:type 1.4s steps({len(ROLE)}) .6s backwards"'))
+    o.append(f'<line x1="{PAD}" y1="180" x2="{W - PAD}" y2="180" stroke="{t["hairline"]}" pathLength="1"{anim("draw", 0.3)}/>')
+    o.append(pulse(PAD + 4, 206, 4, t, 2.2))
+    o.append(f'<circle cx="{PAD + 4}" cy="206" r="4" fill="{t["accent"]}"{anim("fade", 1.8)}/>')
     o.append(
-        f'<text x="{PAD + 20}" y="168" font-family="{SANS}" font-size="13" fill="{t["muted"]}"{anim("rise", 1.9)}>'
-        f'<tspan font-weight="500">Now</tspan><tspan dx="12" fill="{t["secondary"]}">{html.escape(", ".join(NOW))}</tspan></text>'
+        f'<text x="{PAD + 20}" y="210" font-family="{SANS}" font-size="13" fill="{t["muted"]}"{anim("rise", 1.9)}>'
+        f'<tspan font-weight="500">Now</tspan><tspan dx="12" fill="{t["text"]}">{html.escape(", ".join(NOW))}</tspan></text>'
     )
+    # Focus words roll upward in turn; the first is repeated at the end so the loop is seamless.
+    fx = 300
+    o.append(f'<defs><clipPath id="roll"><rect x="{fx + 52}" y="195" width="200" height="21"/></clipPath></defs>')
+    o.append(text(fx, 210, "Focus", t, size=13, color="muted", weight=500, attrs=anim("rise", 2.0)))
+    words = "".join(text(fx + 56, 210 + i * 20, w, t, size=13, color="text") for i, w in enumerate(FOCUS + FOCUS[:1]))
+    o.append(f'<g clip-path="url(#roll)"{anim("rise", 2.0)}><g class="cycle" style="animation-delay:3s">{words}</g></g>')
+    o.append(text(W - PAD, 210, DEGREE, t, size=12, color="muted", anchor="end", attrs=anim("fade", 2.1)))
     o.append("</svg>")
     return "\n".join(o)
 
@@ -309,10 +359,12 @@ def hero(t):
 def work(t):
     H = 200
     o = frame(W, H, t, f"Now: {' and '.join(NOW)}. Completed: {' and '.join(COMPLETED)}", ["serif", "sans", "sans500"])
-    o.append(f'<line x1="{W / 2}" y1="32" x2="{W / 2}" y2="{H - 32}" stroke="{t["hairline"]}"/>')
+    o.append(f'<line x1="{W / 2}" y1="32" x2="{W / 2}" y2="{H - 32}" stroke="{t["hairline"]}" pathLength="1"{anim("draw", 0.2)}/>')
+    o.append(f'<defs><linearGradient id="sheen"><stop offset="0" stop-color="{t["accent"]}" stop-opacity="0"/>'
+             f'<stop offset=".5" stop-color="{t["accent"]}"/><stop offset="1" stop-color="{t["accent"]}" stop-opacity="0"/></linearGradient></defs>')
     for c, (label, meta, items, live) in enumerate([("Now", "in progress", NOW, True), ("Completed", "shipped", COMPLETED, False)]):
         x0 = PAD + c * W / 2
-        nx = x0 + 6
+        nx = x0 + 8
         ys = [100 + i * 52 for i in range(len(items))]
         o.append(text(x0, 48, label, t, size=12, color="muted", weight=500, attrs=anim("fade", c * 0.2)))
         # A git-graph spine joins the projects in each column.
@@ -321,14 +373,20 @@ def work(t):
             o.append(f'<line x1="{nx}" y1="{ys[0] - 8}" x2="{nx}" y2="{ys[-1] - 8}" {stroke} stroke-width="2" pathLength="1"{anim("draw", 0.2 + c * 0.2)}/>')
         for i, (y, item) in enumerate(zip(ys, items)):
             d = 0.3 + c * 0.2 + i * 0.15
+            tx, tw = x0 + 36, W / 2 - 2 * PAD - 36
             if live:
                 o.append(pulse(nx, y - 8, 5, t, 1.5 + i * 0.6))
                 o.append(f'<circle cx="{nx}" cy="{y - 8}" r="9" fill="{t["ring"]}"{anim("fade", d)}/>')
                 o.append(f'<circle cx="{nx}" cy="{y - 8}" r="5" fill="{t["accent"]}"{anim("fade", d)}/>')
+                # Work in progress: a track with a sheen sweeping along it.
+                o.append(f'<defs><clipPath id="track{i}"><rect x="{tx}" y="{y + 18}" width="{tw}" height="3" rx="1.5"/></clipPath></defs>')
+                o.append(f'<rect x="{tx}" y="{y + 18}" width="{tw}" height="3" rx="1.5" fill="{t["grid"]}"{anim("growx", d + 0.2)}/>')
+                o.append(f'<g clip-path="url(#track{i})"><rect x="{tx}" y="{y + 18}" width="120" height="3" fill="url(#sheen)" class="shimmer" style="animation-delay:{d + 1:.2f}s"/></g>')
             else:
-                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="5" fill="{t["canvas"]}" stroke="{t["fill"]}" stroke-width="2"{anim("fade", d)}/>')
-            o.append(text(x0 + 32, y, item, t, size=24, color="text" if live else "secondary", family=SERIF, weight=500, attrs=anim("rise", d)))
-            o.append(text(x0 + W / 2 - 2 * PAD, y, meta, t, size=12, color="muted", anchor="end", attrs=anim("fade", d + 0.3)))
+                o.append(f'<circle cx="{nx}" cy="{y - 8}" r="9" fill="{t["canvas"]}" stroke="{t["fill"]}" stroke-width="1.5"{anim("fade", d)}/>')
+                o.append(f'<path d="M{nx - 4} {y - 8} l3 3 l5 -6" fill="none" stroke="{t["secondary"]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pathLength="1"{anim("draw", d + 0.4)}/>')
+            o.append(text(tx, y, item, t, size=24, color="text" if live else "secondary", family=SERIF, weight=500, attrs=anim("rise", d)))
+            o.append(text(x0 + W / 2 - 2 * PAD, y, meta, t, size=12, color="accent" if live else "muted", weight=500 if live else 400, anchor="end", attrs=anim("fade", d + 0.3)))
     o.append("</svg>")
     return "\n".join(o)
 
