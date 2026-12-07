@@ -1,9 +1,9 @@
 name: Generate profile cards
 
 on:
-  # Refresh every 12 hours
+  # Refresh every hour, so the commit card stays current
   schedule:
-    - cron: "0 */12 * * *"
+    - cron: "17 * * * *"
   # Allow manual runs from the Actions tab
   workflow_dispatch:
   # Run when the README, the workflow or the card script changes on the default branch

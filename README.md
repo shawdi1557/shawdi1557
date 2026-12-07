@@ -14,12 +14,20 @@
 
 ## Activity
 
-<!-- Both cards are drawn from live GitHub data by .github/workflows/profile-cards.yml and published to the "output" branch -->
+<!-- These cards are drawn from live GitHub data by .github/workflows/profile-cards.yml and published to the "output" branch -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shawdi1557/shawdi1557/output/activity-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/shawdi1557/shawdi1557/output/activity-light.svg" />
   <img src="https://raw.githubusercontent.com/shawdi1557/shawdi1557/output/activity-light.svg" width="100%" alt="My GitHub contributions per month over the last 12 months, with totals for commits, pull requests, code reviews and issues" />
 </picture>
+
+<a href="https://github.com/search?q=author%3Ashawdi1557&type=commits&s=author-date&o=desc">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shawdi1557/shawdi1557/output/commits-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/shawdi1557/shawdi1557/output/commits-light.svg" />
+  <img src="https://raw.githubusercontent.com/shawdi1557/shawdi1557/output/commits-light.svg" width="100%" alt="My latest public commits on GitHub, with repository, commit and time" />
+</picture>
+</a>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/shawdi1557/shawdi1557/output/languages-dark.svg" />

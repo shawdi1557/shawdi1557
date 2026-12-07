@@ -1,6 +1,6 @@
 """Draw every image on the profile README, in a dark and a light version.
 
-    python profile_cards.py            activity and language cards from live GitHub data, into ./output
+    python profile_cards.py            activity, commit and language cards from live GitHub data, into ./output
     python profile_cards.py --sample   the same cards from sample data, for a local preview
     python profile_cards.py --assets   hero, work card and contact tiles, into ./assets
 
@@ -116,6 +116,38 @@ def load(login, token):
     if not user:
         raise SystemExit("GitHub API returned no user data: " + json.dumps(data)[:400])
     return user
+
+
+def load_commits(login, token, count=6):
+    """The latest commits authored by login in public repositories, newest first.
+
+    Commit search sees only public repositories and commits whose email is linked
+    to the account; private work shows in the activity card's Private figure.
+    """
+    req = urllib.request.Request(
+        f"https://api.github.com/search/commits?q=author:{login}&sort=author-date&order=desc&per_page=30",
+        headers={
+            "Authorization": "bearer " + token,
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "profile-readme-cards",
+        },
+    )
+    items = json.load(urllib.request.urlopen(req, timeout=60)).get("items") or []
+    commits, seen = [], set()
+    for item in items:
+        # The same commit also appears in every fork that contains it.
+        if item["sha"] in seen:
+            continue
+        seen.add(item["sha"])
+        commits.append(
+            {
+                "date": item["commit"]["author"]["date"],
+                "repo": item["repository"]["full_name"],
+                "sha": item["sha"][:7],
+                "message": (item["commit"]["message"].strip().splitlines() or [""])[0],
+            }
+        )
+    return commits[:count]
 
 
 def font_face(family, weight, file):
@@ -264,6 +296,34 @@ def activity_card(col, t, today):
         o.append(text(x, 346, label, t, size=12, color="muted", attrs=anim("fade", 1.0 + i * 0.1)))
         o.append(text(x, 376, f"{v:,}", t, size=24, color="text", family=SERIF, weight=500, attrs=anim("rise", 1.0 + i * 0.1)))
 
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def clip(value, limit):
+    return value if len(value) <= limit else value[: limit - 1].rstrip() + "…"
+
+
+def commits_card(commits, t, today):
+    H = 72 + max(1, len(commits)) * 56 + 8
+    o = frame(W, H, t, "My latest public commits on GitHub", ["serif", "sans", "sans500"])
+    o.append(text(PAD, 44, f"Latest public commits · updated {today.day} {today:%b %Y}", t, size=12, color="muted", attrs=anim("fade")))
+    if not commits:
+        o.append(text(PAD, 92, "No public commits yet", t, size=14))
+    # Timeline: a hairline spine, one dot per commit, the newest in the accent.
+    dot_x = PAD + 6
+    if len(commits) > 1:
+        o.append(f'<line x1="{dot_x}" y1="86" x2="{dot_x}" y2="{86 + (len(commits) - 1) * 56}" stroke="{t["hairline"]}"/>')
+    for i, c in enumerate(commits):
+        y = 92 + i * 56
+        when = datetime.datetime.fromisoformat(c["date"])
+        delay = 0.1 + i * 0.1
+        if i == 0:
+            o.append(pulse(dot_x, y - 6, 4, t, 1.2))
+        o.append(f'<circle cx="{dot_x}" cy="{y - 6}" r="4" fill="{t["accent"] if i == 0 else t["fill"]}"{anim("fade", delay)}/>')
+        o.append(text(PAD + 28, y, clip(c["message"], 72), t, size=14, color="text", weight=500, attrs=anim("rise", delay)))
+        o.append(text(W - PAD, y, f"{when.day} {when:%b %Y}, {when:%H:%M}", t, size=12, color="muted", anchor="end", attrs=anim("fade", delay)))
+        o.append(text(PAD + 28, y + 22, f"{c['repo']} · {c['sha']}", t, size=12, color="muted", attrs=anim("fade", delay + 0.1)))
     o.append("</svg>")
     return "\n".join(o)
 
@@ -429,6 +489,11 @@ def sample():
             "contributionCalendar": {"totalContributions": sum(d["contributionCount"] for d in days), "weeks": weeks},
         },
         "repositories": {"nodes": [{"languages": {"edges": [{"size": s, "node": {"name": n}} for n, s in langs]}}]},
+        "commits": [
+            {"date": "2026-12-04T18:39:03+05:30", "repo": "shawdi1557/shawdi1557", "sha": "996334b", "message": "Redesign the hero and work card with motion graphics"},
+            {"date": "2026-12-01T13:14:38+05:30", "repo": "shawdi1557/shawdi1557", "sha": "2f893eb", "message": "Redesign profile README"},
+            {"date": "2026-10-23T14:30:21+05:30", "repo": "Mints-ai/SHIELD-DESK", "sha": "29ec3d2", "message": "Merge origin/main into Ak and resolve disconnect grace conflicts, a deliberately long message"},
+        ],
     }
 
 
@@ -448,10 +513,15 @@ def main():
         print("assets written")
         return
 
-    user = sample() if "--sample" in sys.argv else load(os.environ["LOGIN"], os.environ["GH_TOKEN"])
+    if "--sample" in sys.argv:
+        user = sample()
+    else:
+        user = load(os.environ["LOGIN"], os.environ["GH_TOKEN"])
+        user["commits"] = load_commits(os.environ["LOGIN"], os.environ["GH_TOKEN"])
     today = datetime.date.today()
     for name, t in THEMES.items():
         write(os.path.join(OUT, f"activity-{name}.svg"), activity_card(user["contributionsCollection"], t, today))
+        write(os.path.join(OUT, f"commits-{name}.svg"), commits_card(user["commits"], t, today))
         write(os.path.join(OUT, f"languages-{name}.svg"), languages_card(user["repositories"]["nodes"], t))
     print("cards written:", user["contributionsCollection"]["contributionCalendar"]["totalContributions"], "contributions")
 
